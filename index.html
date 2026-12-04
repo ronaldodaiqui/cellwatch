@@ -88,6 +88,7 @@ button.link{border:0;background:none;padding:0;color:var(--accent);font-size:14p
 .soc{display:grid;gap:8px}
 .soc-num{font:600 92px/.9 var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .soc-num small{font-size:38px;color:var(--muted);margin-left:2px}
+.soc-num .dec{font-size:46px;letter-spacing:0}
 .cellbar{position:relative;height:22px;border:2px solid var(--ink);border-radius:5px;padding:2px;margin-right:6px}
 .cellbar::after{content:"";position:absolute;right:-7px;top:5px;width:4px;height:8px;background:var(--ink);border-radius:0 2px 2px 0}
 .cellbar i{display:block;height:100%;border-radius:2px;background:var(--good);width:0;transition:width .5s}
@@ -242,7 +243,7 @@ td.reg{font-family:var(--mono);color:var(--muted);white-space:nowrap}
     <section class="card" aria-label="Battery overview">
       <div class="hero">
         <div class="soc">
-          <div class="soc-num"><span id="soc">--</span><small>%</small></div>
+          <div class="soc-num"><span id="soc">--</span><span class="dec" id="socDec"></span><small>%</small></div>
           <div class="cellbar" aria-hidden="true"><i id="socFill"></i></div>
           <p class="state" id="stateLine">--</p>
           <p class="sub" id="capLine"></p>
@@ -1515,8 +1516,11 @@ async function saveSnapshot(btn) {
 const fmtH = h => !isFinite(h) || h <= 0 ? null : h >= 48 ? (h / 24).toFixed(1) + ' days' : h >= 1 ? h.toFixed(1) + ' h' : Math.round(h * 60) + ' min';
 function render() {
   const d = S.live; if (!d) return;
-  $('#soc').textContent = d.soc;
-  const fill = $('#socFill'); fill.style.width = Math.max(0, Math.min(100, d.soc)) + '%';
+  // The BMS's SOC register is a whole number; its amp-hour counter (0.01 Ah steps) gives the decimals.
+  const precise = d.remainAh !== undefined && d.fullAh > 0 ? Math.min(100, d.remainAh / d.fullAh * 100) : null;
+  if (precise !== null) { const [w, f] = precise.toFixed(2).split('.'); $('#soc').textContent = w; $('#socDec').textContent = '.' + f; }
+  else { $('#soc').textContent = d.soc; $('#socDec').textContent = ''; }
+  const fill = $('#socFill'); fill.style.width = Math.max(0, Math.min(100, precise ?? d.soc)) + '%';
   fill.style.background = d.soc < 15 ? 'var(--bad)' : d.soc < 30 ? 'var(--warn)' : 'var(--good)';
   const idle = Math.abs(d.a) < 0.1;
   const rated = +$('#ratedAh').value || 0;
@@ -1526,7 +1530,8 @@ function render() {
   if (!idle && remAh !== null && d.a > 0 && fullAh) eta = fmtH((fullAh - remAh) / d.a);
   const dir = idle ? '<span class="dir">Idle</span>' : d.a > 0 ? '<span class="dir chg">Charging</span>' : '<span class="dir dsg">Discharging</span>';
   $('#stateLine').innerHTML = dir + (eta ? ` · about ${eta} ${d.a > 0 ? 'to full' : 'left'}` : '');
-  $('#capLine').textContent = remAh !== null && fullAh ? `About ${remAh.toFixed(0)} of ${fullAh.toFixed(0)} Ah${d.soh ? ` · health ${d.soh}%` : ''}` : (!idle ? 'Set rated capacity below to see time remaining' : '');
+  $('#capLine').textContent = d.remainAh !== undefined && d.fullAh ? `${d.remainAh.toFixed(2)} of ${d.fullAh.toFixed(2)} Ah${d.soh ? ` · health ${d.soh}%` : ''}`
+    : remAh !== null && fullAh ? `About ${remAh.toFixed(0)} of ${fullAh.toFixed(0)} Ah` : (!idle ? 'Set rated capacity below to see time remaining' : '');
   $('#fV').innerHTML = `${d.v.toFixed(2)}<small>V</small>`;
   $('#fA').innerHTML = `${d.a > 0 ? '+' : ''}${d.a.toFixed(1)}<small>A</small>`;
   $('#fA').classList.toggle('pos', d.a > 0.1);
@@ -1674,7 +1679,7 @@ function stopDemo() {
   S.demo = false; clearInterval(demoTimer); S.live = null; S.settings = null; S.info = {};
   $('#thresholds').innerHTML = '<p class="empty">Reading from the battery…</p>'; renderInfo();
   ['#soc', '#fV', '#fA', '#fW', '#fTemp'].forEach(s => $(s).textContent = '--');
-  $('#stateLine').textContent = 'Waiting for the first reading…'; $('#capLine').textContent = '';
+  $('#stateLine').textContent = 'Waiting for the first reading…'; $('#capLine').textContent = ''; $('#socDec').textContent = '';
   $('#cells').textContent = ''; $('#temps').textContent = ''; $('#chips').textContent = ''; $('#socFill').style.width = '0';
   drawChart();
 }
