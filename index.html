@@ -214,6 +214,14 @@ td.reg{font-family:var(--mono);color:var(--muted);white-space:nowrap}
 .tabs button{border:0;border-radius:0;background:none;display:grid;justify-items:center;gap:2px;padding:9px 2px 10px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current=page]{color:var(--accent)}
+.tabs button{position:relative}
+.tabs button[data-due]::after{content:'';position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--surface)}
+.tabs button[data-due=bad]::after{background:var(--bad)}
+.fullcard .big{font:600 34px/1.05 var(--display);font-variant-numeric:tabular-nums}
+.fullcard[data-s=good] .big{color:var(--good)}
+.fullcard[data-s=warn] .big{color:var(--warn)}
+.fullcard[data-s=bad]{border-color:var(--bad)}
+.fullcard[data-s=bad] .big{color:var(--bad)}
 #view-history .chartbox{height:min(52vh,420px)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -302,6 +310,13 @@ td.reg{font-family:var(--mono);color:var(--muted);white-space:nowrap}
   </main>
 
   <main id="view-details" class="view" hidden>
+    <section class="card fullcard" id="fullCard" aria-labelledby="hFull">
+      <div class="card-h"><h2 id="hFull">Last full charge</h2><span class="chip" id="fullChip">--</span></div>
+      <div class="big" id="fullAgo">--</div>
+      <p class="note" id="fullWhen"></p>
+      <p class="note">The BMS only corrects its % when the battery actually reaches full: charged up to its cut-off voltage until the current drops off. Solar often can't get it there in winter, so the % drifts. About every 2 weeks, leave it on the AC charger until it's full. Ferro can only see this while it's connected.</p>
+    </section>
+
     <div class="cols">
       <section class="card" aria-labelledby="hCells">
         <div class="card-h"><h2 id="hCells">Cells</h2><span class="chip" id="spreadChip">--</span></div>
@@ -931,8 +946,64 @@ function setLive(d) {
   if ($('#flipSign').checked) d.a = -d.a;
   d.w = d.v * d.a;
   S.live = d;
-  if (!S.demo) recordHistory(d);
+  if (!S.demo) { recordHistory(d); checkFull(d); }
   render();
+}
+
+/* ================= last full charge ================= */
+// The BMS's % only resets when it sees a real full charge, so Ferro keeps track of the last time it saw one.
+const FULL_SOON = 10, FULL_DUE = 14; // days
+function fullCutoff() {
+  // Pace settings block: reg 47 = charge cut-off voltage (×10 mV), reg 48 = charge cut-off current (mA).
+  if (!S.settings || S.proto !== PROTO.pace) return null;
+  const v = S.settings[47] / 100, a = S.settings[48] / 1000;
+  return v >= 13 && v <= 15 && a > 0 && a < 50 ? { v, a } : null;
+}
+function checkFull(d) {
+  let how = null;
+  if (d.soc >= 100) how = 'BMS showed 100%';
+  else { const c = fullCutoff(); if (c && d.v >= c.v && d.a < c.a) how = `reached ${c.v.toFixed(2)} V with charge current under ${+c.a.toFixed(1)} A`; }
+  if (!how) return;
+  const prev = store.get('lastFull', null), now = Date.now();
+  if (prev && now - prev.t < 60000) return;
+  if (!prev || now - prev.t > 3600000) log('Full charge seen: ' + how);
+  store.set('lastFull', { t: now, how });
+  renderFull();
+}
+// Fill in the date from saved history the first time this version runs.
+function backfillFull() {
+  if (store.get('lastFull', null)) return;
+  let t = 0;
+  for (const p of S.histMin) if (p[3] >= 100 && p[0] > t) t = p[0];
+  for (const p of S.hist) if (p[3] >= 100 && p[0] > t) t = p[0];
+  if (t) store.set('lastFull', { t, how: 'BMS showed 100% (found in history)' });
+}
+function fullAgo(ms) {
+  const h = ms / 3600000;
+  if (h < 1) return 'Under an hour ago';
+  if (h < 24) return `${Math.floor(h)} hour${h < 2 ? '' : 's'} ago`;
+  const days = Math.floor(h / 24);
+  return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+function fullStatus() {
+  const f = store.get('lastFull', null);
+  if (!f) return { f, s: 'warn', chip: 'Not seen yet' };
+  const days = (Date.now() - f.t) / 86400000;
+  return days >= FULL_DUE ? { f, s: 'bad', chip: 'Full charge due' } : days >= FULL_SOON ? { f, s: 'warn', chip: 'Due soon' } : { f, s: 'good', chip: 'Up to date' };
+}
+function renderFull() {
+  const { f, s, chip } = fullStatus();
+  $('#fullCard').dataset.s = s;
+  const c = $('#fullChip'); c.textContent = chip; c.className = 'chip ' + s;
+  if (f) {
+    $('#fullAgo').textContent = fullAgo(Date.now() - f.t);
+    $('#fullWhen').textContent = new Date(f.t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + f.how;
+  } else {
+    $('#fullAgo').textContent = 'Not seen yet';
+    $('#fullWhen').textContent = "Ferro hasn't seen the battery reach full in its saved history.";
+  }
+  const tab = document.querySelector('.tabs button[data-view=details]');
+  if (s === 'good') tab.removeAttribute('data-due'); else tab.dataset.due = s;
 }
 
 /* ================= history ================= */
@@ -1479,6 +1550,7 @@ function snapshotText() {
   const ext = cellExt(d.cells);
   L.push('', '== Summary ==');
   L.push(pad('State of charge') + `${d.soc} %`);
+  { const lf = store.get('lastFull', null); L.push(pad('Last full charge') + (lf ? `${new Date(lf.t).toLocaleString('sv-SE')} (${fullAgo(Date.now() - lf.t).toLowerCase()}; ${lf.how})` : 'not seen by Ferro yet')); }
   if (d.remainAh !== undefined) L.push(pad('Capacity') + `${d.remainAh.toFixed(2)} Ah left of ${d.fullAh.toFixed(2)} Ah full${d.designAh ? ` (design ${d.designAh.toFixed(2)} Ah)` : ''}${d.soh ? `, health ${d.soh} %` : ''}`);
   L.push(pad('Pack voltage') + `${d.v.toFixed(2)} V`);
   L.push(pad('Current') + `${d.a > 0 ? '+' : ''}${d.a.toFixed(2)} A (${Math.abs(d.a) < 0.1 ? 'idle' : d.a > 0 ? 'charging' : 'discharging'}; + = into battery${$('#flipSign').checked ? ', sign flipped in Setup' : ', convention not yet confirmed'})`);
@@ -1789,6 +1861,7 @@ async function init() {
   if (!('wakeLock' in navigator)) $('#wakeRow').hidden = true;
 
   await loadHistory();
+  backfillFull(); renderFull(); setInterval(renderFull, 60000);
   if (NATIVE) {
     $('#bannerText').textContent = 'Showing demo data. Close SMB Link, then tap Connect battery.';
     try { await loadScript('native.js'); }
