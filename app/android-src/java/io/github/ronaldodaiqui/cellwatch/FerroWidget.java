@@ -117,7 +117,7 @@ public class FerroWidget extends AppWidgetProvider {
         String amps = String.format(Locale.US, "%s%.1f A", a >= 0.05 ? "+" : "", a);
         String volts = String.format(Locale.US, "%.2f V", v);
         d.va = d.have ? amps + "\n" + volts : "";
-        d.detail = d.have ? amps + "  ·  " + volts : shortStatus(status, true);
+        d.detail = d.have ? amps + " · " + volts : shortStatus(status, true);
 
         String clock = d.have ? (DateUtils.isToday(t) ? DateFormat.getTimeFormat(c).format(t) : DateFormat.format("MMM d", t).toString()) : "";
         if (reading) { d.time = "reading…"; d.timeColor = TEAL; }
