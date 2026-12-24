@@ -1,82 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 2x2: label and time on top, charge ring in the middle, current and voltage below. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/w_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/ferro_widget_bg"
-    android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp">
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/ferro_widget_bg" android:orientation="vertical" android:padding="12dp">
 
-    <TextView
-        android:id="@+id/w_open"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="FERRO"
-        android:textColor="#91A19B"
-        android:textSize="11sp"
-        android:letterSpacing="0.12"
-        android:fontFamily="sans-serif-condensed"
-        android:textStyle="bold"
-        android:paddingBottom="2dp" />
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:baselineAligned="true">
-
-        <TextView
-            android:id="@+id/w_soc"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="--"
-            android:textColor="#E3EAE7"
-            android:textSize="40sp"
-            android:fontFamily="sans-serif-condensed"
-            android:textStyle="bold"
-            android:includeFontPadding="false" />
-
-        <TextView
-            android:id="@+id/w_dec"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textColor="#E3EAE7"
-            android:textSize="20sp"
-            android:fontFamily="sans-serif-condensed"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="%"
-            android:textColor="#91A19B"
-            android:textSize="20sp"
-            android:fontFamily="sans-serif-condensed"
-            android:paddingStart="2dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_open" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="FERRO" android:textColor="#91A19B" android:textSize="10sp" android:letterSpacing="0.16"
+            android:fontFamily="sans-serif-condensed" android:textStyle="bold" />
+        <TextView android:id="@+id/w_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="" android:textColor="#91A19B" android:textSize="10sp" android:maxLines="1" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/w_detail"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="No reading yet"
-        android:textColor="#C9D3CF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:layout_marginBottom="6dp">
+        <ImageView android:id="@+id/w_ring" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="horizontal" android:baselineAligned="true">
+            <TextView android:id="@+id/w_soc" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="--" android:textColor="#E3EAE7" android:textSize="30sp"
+                android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:includeFontPadding="false" />
+            <TextView android:id="@+id/w_dec" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="" android:textColor="#C9D3CF" android:textSize="13sp"
+                android:fontFamily="sans-serif-condensed" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="%" android:textColor="#91A19B" android:textSize="13sp" android:fontFamily="sans-serif-condensed" />
+        </LinearLayout>
+    </FrameLayout>
 
-    <TextView
-        android:id="@+id/w_status"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Tap to read"
-        android:textColor="#91A19B"
-        android:textSize="11sp"
-        android:maxLines="2"
-        android:ellipsize="end" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+        <ImageView android:id="@+id/w_icon" android:layout_width="12dp" android:layout_height="12dp"
+            android:src="@drawable/ferro_w_idle" android:importantForAccessibility="no" android:layout_marginEnd="4dp" />
+        <TextView android:id="@+id/w_detail" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="No reading yet" android:textColor="#C9D3CF" android:textSize="12sp"
+            android:fontFamily="sans-serif-condensed" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
 </LinearLayout>

@@ -1,33 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 1x1 and 1-wide-by-2-tall. The volts/amps lines are shown only in the tall size. -->
+<!-- 1x1 and 1 wide x 2 tall: the ring with the charge inside. Volts/amps appear only in the tall size. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/w_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/ferro_widget_bg"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="5dp">
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/ferro_widget_bg" android:orientation="vertical" android:gravity="center_horizontal"
+    android:padding="6dp">
 
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:baselineAligned="true">
-        <TextView android:id="@+id/w_soc" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="--" android:textColor="#E3EAE7" android:textSize="25sp"
-            android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:includeFontPadding="false" />
-        <TextView android:id="@+id/w_dec" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="" android:textColor="#E3EAE7" android:textSize="12sp"
-            android:fontFamily="sans-serif-condensed" android:textStyle="bold" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="%" android:textColor="#91A19B" android:textSize="12sp" android:fontFamily="sans-serif-condensed" />
-    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ImageView android:id="@+id/w_ring" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:id="@+id/w_soc" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="--" android:textColor="#E3EAE7" android:textSize="19sp"
+                android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:includeFontPadding="false" />
+            <TextView android:id="@+id/w_dec" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="" android:textColor="#C9D3CF" android:textSize="9sp"
+                android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:includeFontPadding="false" />
+        </LinearLayout>
+    </FrameLayout>
 
-    <TextView android:id="@+id/w_v" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:visibility="gone" android:textColor="#C9D3CF" android:textSize="11sp" android:maxLines="1" android:paddingTop="3dp" />
-    <TextView android:id="@+id/w_a" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:visibility="gone" android:textColor="#C9D3CF" android:textSize="11sp" android:maxLines="1" />
+    <TextView android:id="@+id/w_detail" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:visibility="gone" android:textColor="#C9D3CF" android:textSize="11sp" android:gravity="center"
+        android:fontFamily="sans-serif-condensed" android:maxLines="2" android:paddingTop="4dp" />
     <TextView android:id="@+id/w_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="tap" android:textColor="#91A19B" android:textSize="10sp" android:maxLines="1" android:paddingTop="1dp" />
+        android:text="tap" android:textColor="#91A19B" android:textSize="9sp" android:maxLines="1" android:paddingTop="2dp" />
 </LinearLayout>
