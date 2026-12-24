@@ -51,6 +51,12 @@ jobs:
         working-directory: app/android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Check the APK is signed with Ferro's fixed key (otherwise phones refuse the update)
+        run: |
+          SIGNER=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          $SIGNER verify --print-certs app/android/app/build/outputs/apk/debug/app-debug.apk | tee certs.txt
+          grep -qi "SHA-256 digest: 7c3b5a8e38ac54e02a4e085850a05e4c1c491721f41b6877828c2954e35daefe" certs.txt
+
       - name: Keep the APK with the run
         uses: actions/upload-artifact@v4
         with:
