@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/ferro_widget_bg"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <TextView
+        android:id="@+id/w_open"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="FERRO"
+        android:textColor="#91A19B"
+        android:textSize="11sp"
+        android:letterSpacing="0.12"
+        android:fontFamily="sans-serif-condensed"
+        android:textStyle="bold"
+        android:paddingBottom="2dp" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:baselineAligned="true">
+
+        <TextView
+            android:id="@+id/w_soc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="--"
+            android:textColor="#E3EAE7"
+            android:textSize="40sp"
+            android:fontFamily="sans-serif-condensed"
+            android:textStyle="bold"
+            android:includeFontPadding="false" />
+
+        <TextView
+            android:id="@+id/w_dec"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#E3EAE7"
+            android:textSize="20sp"
+            android:fontFamily="sans-serif-condensed"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="%"
+            android:textColor="#91A19B"
+            android:textSize="20sp"
+            android:fontFamily="sans-serif-condensed"
+            android:paddingStart="2dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/w_detail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No reading yet"
+        android:textColor="#C9D3CF"
+        android:textSize="12sp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/w_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Tap to read"
+        android:textColor="#91A19B"
+        android:textSize="11sp"
+        android:maxLines="2"
+        android:ellipsize="end" />
+</LinearLayout>

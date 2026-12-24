@@ -40,19 +40,25 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
 
-      - name: Use the repo's signing key so updates install over the old version
-        run: |
-          mkdir -p ~/.android
-          cp app/debug.keystore ~/.android/debug.keystore
+      - name: Add the widget, fixed signing key and version number
+        working-directory: app
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: node patch-android.mjs
 
       - name: Build APK
         working-directory: app/android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Keep the APK with the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ferro-1.${{ github.run_number }}
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+
       - name: Publish to Releases
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

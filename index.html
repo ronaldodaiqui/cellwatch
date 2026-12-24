@@ -764,6 +764,7 @@ async function connect() {
     const svc = services.find(s => s.uuid.startsWith('0000fffa') && usable(s)) || services.find(usable);
     if (!svc) throw new Error('No battery data service found on this device.');
     S.svc = svc.uuid;
+    S.rxList = svc.chars.filter(c => c.props.notify).map(c => c.uuid);
     // Listen on every notify channel in the service, in case replies come back on a different one.
     for (const c of svc.chars.filter(c => c.props.notify)) {
       try { await step(BLE.notify(svc.uuid, c.uuid, b => { if (gen === S.gen) onBytes(b, c.uuid.slice(4, 8)); }), 8000, 'Subscribing', gen); }
@@ -796,6 +797,7 @@ async function connect() {
     if (gen !== S.gen) throw new Superseded();
     if (S.detecting) { S.detecting = false; throw Object.assign(new Error('Connected, but the battery did not answer in either format.'), { noReply: true }); }
     log(`Locked: ${S.proto.label} via write ${S.tx.uuid.slice(4, 8)} after ${since()}`);
+    widgetSetDevice();
     S.reconnectTry = 0;
     $('#btnNow').hidden = true;
     $('#btnConnect').hidden = true; $('#btnDisconnect').hidden = false; $('#btnRereadSettings').disabled = false;
@@ -817,6 +819,7 @@ async function connect() {
 function onDrop() {
   if (!S.active) return;
   S.active = false;
+  widgetAppGone();
   stopPolling();
   log('Disconnected');
   if (S.userClosed) { setPill('idle', 'Disconnected'); resetButtons(); return; }
@@ -827,6 +830,7 @@ function forceReconnect(why) {
   if (S.userClosed) return;
   log(why + '; reconnecting');
   S.gen++; S.connecting = false; S.active = false; S.detecting = false;
+  widgetAppGone();
   stopPolling();
   step(BLE.disconnect(), 4000, 'Disconnecting').catch(() => {});
   scheduleReconnect();
@@ -862,6 +866,7 @@ async function disconnect() {
   cancelReconnect(); S.userClosed = true; stopPolling();
   await step(BLE.disconnect(), 4000, 'Disconnecting').catch(() => {});
   S.active = false;
+  widgetAppGone();
   log('Disconnected by you');
   setPill('idle', 'Disconnected'); resetButtons();
 }
@@ -947,9 +952,26 @@ function setLive(d) {
   if ($('#flipSign').checked) d.a = -d.a;
   d.w = d.v * d.a;
   S.live = d;
-  if (!S.demo) { recordHistory(d); checkFull(d); }
+  if (!S.demo) { recordHistory(d); checkFull(d); widgetPush(d); }
   render();
 }
+
+/* ================= home-screen widget (Android app only) ================= */
+// The widget reads the battery itself when the app isn't connected. While the app is live it hands its readings over
+// instead, so the two never compete for the battery's single Bluetooth connection.
+const W = () => (NATIVE && window.FerroWidget) ? window.FerroWidget : null;
+function widgetSetDevice() {
+  const w = W(); if (!w || !S.tx) return;
+  w.setDevice({ id: NativeBle.id, name: S.devName || '', proto: S.proto === PROTO.shanmu ? 'shanmu' : 'pace', svc: S.svc, rx: S.rxList || [], tx: S.tx.uuid, txNR: !!S.tx.props.writeNR, flip: $('#flipSign').checked })
+    .catch(e => log('Widget setup failed: ' + (e.message || e)));
+}
+function widgetPush(d) {
+  const w = W(); if (!w || Date.now() - (S.widgetPushed || 0) < 10000) return;
+  S.widgetPushed = Date.now();
+  const precise = d.remainAh !== undefined && d.fullAh > 0 ? Math.min(100, d.remainAh / d.fullAh * 100) : -1;
+  w.pushReading({ soc: precise, socInt: d.soc, v: d.v, a: d.a, flip: $('#flipSign').checked }).catch(() => {});
+}
+function widgetAppGone() { S.widgetPushed = 0; const w = W(); if (w) w.appDisconnected().catch(() => {}); }
 
 /* ================= last full charge ================= */
 // The BMS's % only resets when it sees a real full charge, so Ferro keeps track of the last time it saw one.
@@ -1856,7 +1878,9 @@ async function init() {
     S.hist = []; S.histMin = []; S.bucket = null; DB.clear(); drawChart();
   };
   $('#btnCopyLog').onclick = async e => {
-    const text = S.logLines.join('\n') + (S.live ? '\n\nlast live registers: ' + JSON.stringify(S.live.raw || []) : '');
+    let wlog = '';
+    if (W()) { try { wlog = (await W().getLog()).log || ''; } catch (er) {} }
+    const text = S.logLines.join('\n') + (S.live ? '\n\nlast live registers: ' + JSON.stringify(S.live.raw || []) : '') + (wlog ? '\n\nwidget reads:\n' + wlog : '');
     try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; } catch (er) { const r = document.createRange(); r.selectNodeContents($('#log')); getSelection().removeAllRanges(); getSelection().addRange(r); e.target.textContent = 'Selected'; }
     setTimeout(() => e.target.textContent = 'Copy log', 1500);
   };

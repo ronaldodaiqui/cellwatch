@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferro_widget_label">Ferro battery</string>
+    <string name="ferro_widget_desc">Battery charge at a glance. Tap to read the battery now.</string>
+</resources>
