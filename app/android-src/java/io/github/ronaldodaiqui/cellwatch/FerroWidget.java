@@ -196,6 +196,12 @@ public class FerroWidget extends AppWidgetProvider {
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent openPi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
+        // Remember which widgets are on the home screen, so WidgetOpenActivity can tell placing from long-press "settings".
+        java.util.Set<String> known = new java.util.HashSet<>();
+        for (int k : m.getAppWidgetIds(new ComponentName(c, FerroWidget.class))) known.add(String.valueOf(k));
+        for (int k : ids) known.add(String.valueOf(k));
+        WidgetStore.prefs(c).edit().putStringSet("known_ids", known).apply();
+
         for (int id : ids) {
             RemoteViews rv;
             if (Build.VERSION.SDK_INT >= 31) {

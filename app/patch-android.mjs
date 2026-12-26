@@ -48,6 +48,17 @@ m = m.replace('</application>', `
                 android:name="android.appwidget.provider"
                 android:resource="@xml/ferro_widget_info" />
         </receiver>
+        <activity
+            android:name=".WidgetOpenActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
     </application>`);
 writeFileSync(mp, m);
 console.log(`patch-android: version 1.${run}, fixed signing key, widget added`);
