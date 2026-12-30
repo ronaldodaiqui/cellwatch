@@ -26,6 +26,7 @@ final class BleReader {
 
     static final class Reading {
         double socPrecise = -1, volts, amps;
+        double tempC = Double.NaN;   // hottest battery sensor; NaN when none reported
         int socInt;
     }
 
@@ -171,14 +172,31 @@ final class BleReader {
             out.amps = ((r[0] << 16) | r[1]) / 100.0;
             out.volts = (r[2] * 65536.0 + r[3]) / 100.0;
             out.socInt = r[4];
+            out.tempC = hottest(r, 40, 41, false);
         } else {
             out.amps = (short) r[0] / 100.0;
             out.volts = r[1] / 100.0;
             out.socInt = r[2];
             double rem = r[4] / 100.0, full = r[5] / 100.0;
             if (full > 0 && full < 5000 && rem <= full * 1.05) out.socPrecise = Math.min(100.0, rem / full * 100.0);
+            out.tempC = hottest(r, 46, 47, true);
         }
         if (flip) out.amps = -out.amps;
         return out;
+    }
+
+    /** Same as the app's Battery screen: the hottest of the battery's temperature sensors (MOSFET not included). */
+    private static double hottest(int[] r, int countReg, int first, boolean pace) {
+        if (countReg >= r.length) return Double.NaN;
+        int n = Math.min(r[countReg], 10);
+        double best = Double.NaN;
+        for (int i = 0; i < n && first + i < r.length; i++) {
+            int x = r[first + i];
+            if (x == 0xFFFF) continue;
+            double c = pace ? (short) x / 10.0 : (x - 2730) / 10.0;
+            if (c < -40 || c > 120) continue;
+            if (Double.isNaN(best) || c > best) best = c;
+        }
+        return best;
     }
 }

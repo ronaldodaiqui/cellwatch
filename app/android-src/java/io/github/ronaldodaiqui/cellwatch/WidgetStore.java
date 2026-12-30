@@ -12,8 +12,10 @@ final class WidgetStore {
     }
 
     /** A reading taken by the app or by the widget. socPrecise is -1 when the battery doesn't report amp-hours. */
-    static void saveReading(Context c, double socPrecise, int socInt, double volts, double amps, String source) {
-        prefs(c).edit()
+    static void saveReading(Context c, double socPrecise, int socInt, double volts, double amps, double tempC, String source) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        if (Double.isNaN(tempC)) e.remove("temp"); else e.putFloat("temp", (float) tempC);
+        e
                 .putFloat("soc", (float) socPrecise)
                 .putInt("soc_int", socInt)
                 .putFloat("v", (float) volts)

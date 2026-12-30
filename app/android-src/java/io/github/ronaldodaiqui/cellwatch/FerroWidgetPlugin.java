@@ -37,7 +37,8 @@ public class FerroWidgetPlugin extends Plugin {
     public void pushReading(PluginCall call) {
         Double soc = call.getDouble("soc", -1.0), v = call.getDouble("v", 0.0), a = call.getDouble("a", 0.0);
         Integer socInt = call.getInt("socInt", -1);
-        WidgetStore.saveReading(getContext(), soc, socInt, v, a, "app");
+        Double t = call.getDouble("tempC");
+        WidgetStore.saveReading(getContext(), soc, socInt, v, a, t == null ? Double.NaN : t, "app");
         WidgetStore.prefs(getContext()).edit()
                 .putLong("app_beat", System.currentTimeMillis())
                 .putBoolean("flip", Boolean.TRUE.equals(call.getBoolean("flip", false)))

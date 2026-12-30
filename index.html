@@ -969,7 +969,8 @@ function widgetPush(d) {
   const w = W(); if (!w || Date.now() - (S.widgetPushed || 0) < 10000) return;
   S.widgetPushed = Date.now();
   const precise = d.remainAh !== undefined && d.fullAh > 0 ? Math.min(100, d.remainAh / d.fullAh * 100) : -1;
-  w.pushReading({ soc: precise, socInt: d.soc, v: d.v, a: d.a, flip: $('#flipSign').checked }).catch(() => {});
+  const tempC = d.temps && d.temps.length ? Math.max(...d.temps) : null;
+  w.pushReading({ soc: precise, socInt: d.soc, v: d.v, a: d.a, tempC, flip: $('#flipSign').checked }).catch(() => {});
 }
 function widgetAppGone() { S.widgetPushed = 0; const w = W(); if (w) w.appDisconnected().catch(() => {}); }
 

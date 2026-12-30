@@ -95,6 +95,8 @@ public class FerroWidget extends AppWidgetProvider {
         float soc = p.getFloat("soc", -1);
         int socInt = p.getInt("soc_int", -1);
         float v = p.getFloat("v", 0), a = p.getFloat("a", 0);
+        boolean hasTemp = p.contains("temp");
+        float tempC = p.getFloat("temp", 0);
         String status = p.getString("status", "");
         // A "Reading…" that never finished (process killed) shouldn't stick around.
         if ("Reading…".equals(status) && System.currentTimeMillis() - p.getLong("status_t", 0) > 60_000) status = "";
@@ -116,7 +118,9 @@ public class FerroWidget extends AppWidgetProvider {
 
         String amps = String.format(Locale.US, "%s%.1f A", a >= 0.05 ? "+" : "", a);
         String volts = String.format(Locale.US, "%.2f V", v);
-        d.va = d.have ? amps + "\n" + volts : "";
+        // The tall 1x2 shows amps and temperature (°F, like the app).
+        String temp = hasTemp ? Math.round(tempC * 9f / 5f + 32f) + " °F" : "-- °F";
+        d.va = d.have ? amps + "\n" + temp : "";
         d.detail = d.have ? amps + " · " + volts : shortStatus(status, true);
 
         String clock = d.have ? (DateUtils.isToday(t) ? DateFormat.getTimeFormat(c).format(t) : DateFormat.format("MMM d", t).toString()) : "";

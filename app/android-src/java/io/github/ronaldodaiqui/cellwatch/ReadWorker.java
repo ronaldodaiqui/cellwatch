@@ -50,7 +50,7 @@ public class ReadWorker extends Worker {
             long t0 = System.currentTimeMillis();
             try {
                 BleReader.Reading r = BleReader.read(c, cfg);
-                WidgetStore.saveReading(c, r.socPrecise, r.socInt, r.volts, r.amps, "widget");
+                WidgetStore.saveReading(c, r.socPrecise, r.socInt, r.volts, r.amps, r.tempC, "widget");
                 WidgetStore.setStatus(c, "");
                 WidgetStore.log(c, String.format(java.util.Locale.US, "read ok in %d ms: %d%% %.2f V %.2f A", System.currentTimeMillis() - t0, r.socInt, r.volts, r.amps));
             } catch (SecurityException e) {
